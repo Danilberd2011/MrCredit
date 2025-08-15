@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест устройств</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .device-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .video-preview {
+            text-align: center;
+            margin: 20px 0;
+        }
+        #localVideo {
+            width: 320px;
+            height: 240px;
+            border: 2px solid #007bff;
+            border-radius: 10px;
+            background: #f0f0f0;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 Тест устройств</h1>
+        <p>Проверьте работу камеры и микрофона</p>
+        
+        <div class="device-group">
+            <label for="videoSelect">Камера:</label>
+            <select id="videoSelect">
+                <option value="">Загрузка камер...</option>
+            </select>
+        </div>
+        
+        <div class="device-group">
+            <label for="audioSelect">Микрофон:</label>
+            <select id="audioSelect">
+                <option value="">Загрузка микрофонов...</option>
+            </select>
+        </div>
+        
+        <div class="video-preview">
+            <video id="localVideo" autoplay muted playsinline></video>
+        </div>
+        
+        <div id="status" class="status">Готов к тестированию</div>
+        
+        <button class="btn" onclick="testDevices()">Тестировать устройства</button>
+        <button class="btn" onclick="switchDevice()">Сменить устройство</button>
+        <button class="btn" onclick="resetTest()">Сбросить</button>
+    </div>
+
+    <script>
+        let localStream = null;
+        let videoSelect = document.getElementById('videoSelect');
+        let audioSelect = document.getElementById('audioSelect');
+        let localVideo = document.getElementById('localVideo');
+        let status = document.getElementById('status');
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', initDevices);
+
+        // Инициализация устройств
+        async function initDevices() {
+            try {
+                updateStatus('Получение списка устройств...', '');
+                
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                
+                const videoDevices = devices.filter(device => device.kind === 'videoinput');
+                const audioDevices = devices.filter(device => device.kind === 'audioinput');
+                
+                populateDeviceSelect(videoSelect, videoDevices, 'Камера не найдена');
+                populateDeviceSelect(audioSelect, audioDevices, 'Микрофон не найден');
+                
+                updateStatus('Устройства загружены', 'success');
+                
+                // Запрашиваем доступ к медиа устройствам
+                await requestMediaAccess();
+                
+            } catch (error) {
+                console.error('Ошибка инициализации устройств:', error);
+                updateStatus('Ошибка доступа к устройствам: ' + error.message, 'error');
+            }
+        }
+
+        // Заполнение селекторов устройств
+        function populateDeviceSelect(select, devices, defaultText) {
+            select.innerHTML = '';
+            
+            if (devices.length === 0) {
+                const option = document.createElement('option');
+                option.text = defaultText;
+                option.disabled = true;
+                select.appendChild(option);
+                return;
+            }
+            
+            devices.forEach(device => {
+                const option = document.createElement('option');
+                option.value = device.deviceId;
+                option.text = device.label || `${device.kind} ${select.children.length + 1}`;
+                select.appendChild(option);
+            });
+        }
+
+        // Запрос доступа к медиа устройствам
+        async function requestMediaAccess() {
+            try {
+                updateStatus('Запрос доступа к камере/микрофону...', '');
+                
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: true
+                });
+                
+                localVideo.srcObject = stream;
+                localStream = stream;
+                
+                updateStatus('Доступ получен! Видео должно отображаться выше', 'success');
+                
+                // Слушаем изменения устройств
+                navigator.mediaDevices.addEventListener('devicechange', handleDeviceChange);
+                
+            } catch (error) {
+                console.error('Ошибка доступа к медиа устройствам:', error);
+                updateStatus('Ошибка доступа: ' + error.message, 'error');
+            }
+        }
+
+        // Обработка изменения устройств
+        async function handleDeviceChange() {
+            console.log('Устройства изменились, обновляем списки...');
+            await initDevices();
+        }
+
+        // Смена устройства
+        async function switchDevice() {
+            if (!localStream) {
+                updateStatus('Сначала получите доступ к устройствам', 'error');
+                return;
+            }
+            
+            try {
+                updateStatus('Смена устройства...', '');
+                
+                // Останавливаем старый поток
+                localStream.getTracks().forEach(track => track.stop());
+                
+                const constraints = {
+                    video: {
+                        deviceId: videoSelect.value ? { exact: videoSelect.value } : undefined
+                    },
+                    audio: {
+                        deviceId: audioSelect.value ? { exact: audioSelect.value } : undefined
+                    }
+                };
+                
+                const newStream = await navigator.mediaDevices.getUserMedia(constraints);
+                localVideo.srcObject = newStream;
+                localStream = newStream;
+                
+                updateStatus('Устройство успешно сменено!', 'success');
+                
+            } catch (error) {
+                console.error('Ошибка смены устройства:', error);
+                updateStatus('Ошибка смены устройства: ' + error.message, 'error');
+            }
+        }
+
+        // Тестирование устройств
+        function testDevices() {
+            if (!localStream) {
+                updateStatus('Сначала получите доступ к устройствам', 'error');
+                return;
+            }
+            
+            const videoTrack = localStream.getVideoTracks()[0];
+            const audioTrack = localStream.getAudioTracks()[0];
+            
+            let statusText = '';
+            
+            if (videoTrack && videoTrack.enabled) {
+                statusText += '✅ Камера работает\n';
+            } else {
+                statusText += '❌ Камера не работает\n';
+            }
+            
+            if (audioTrack && audioTrack.enabled) {
+                statusText += '✅ Микрофон работает\n';
+            } else {
+                statusText += '❌ Микрофон не работает\n';
+            }
+            
+            updateStatus(statusText, 'success');
+        }
+
+        // Сброс теста
+        function resetTest() {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localStream = null;
+            }
+            
+            localVideo.srcObject = null;
+            updateStatus('Тест сброшен', '');
+            
+            // Перезапускаем инициализацию
+            initDevices();
+        }
+
+        // Обновление статуса
+        function updateStatus(message, type) {
+            status.textContent = message;
+            status.className = 'status ' + (type || '');
+        }
+    </script>
+</body>
+</html>
+
+

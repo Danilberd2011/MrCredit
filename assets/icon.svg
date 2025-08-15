@@ -1,0 +1,26 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Фон -->
+  <rect width="256" height="256" rx="40" fill="#667eea"/>
+  
+  <!-- Сообщение -->
+  <rect x="40" y="80" width="176" height="120" rx="20" fill="white"/>
+  <rect x="40" y="80" width="176" height="40" rx="20" fill="#764ba2"/>
+  
+  <!-- Точки сообщения -->
+  <circle cx="60" cy="100" r="8" fill="white"/>
+  <circle cx="80" cy="100" r="8" fill="white"/>
+  <circle cx="100" cy="100" r="8" fill="white"/>
+  
+  <!-- Текст сообщения -->
+  <rect x="60" y="140" width="80" height="8" rx="4" fill="#e1e5e9"/>
+  <rect x="60" y="160" width="120" height="8" rx="4" fill="#e1e5e9"/>
+  <rect x="60" y="180" width="60" height="8" rx="4" fill="#e1e5e9"/>
+  
+  <!-- Видеокамера -->
+  <circle cx="200" cy="200" r="30" fill="#764ba2"/>
+  <circle cx="200" cy="200" r="20" fill="white"/>
+  <circle cx="200" cy="200" r="12" fill="#667eea"/>
+  
+  <!-- Индикатор записи -->
+  <circle cx="200" cy="200" r="6" fill="#ff4757"/>
+</svg>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест Lune</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            margin: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 Тест Lune</h1>
+        <p>Проверка работоспособности приложения</p>
+        
+        <div class="status" id="status">
+            Статус: Ожидание проверки...
+        </div>
+        
+        <div>
+            <a href="index.html" class="btn">📱 Открыть Lune</a>
+            <button class="btn" onclick="testServer()">🔍 Проверить сервер</button>
+            <button class="btn" onclick="openServer()">🚀 Запустить сервер</button>
+        </div>
+        
+        <div style="margin-top: 30px; text-align: left;">
+            <h3>Инструкции:</h3>
+            <ol>
+                <li>Нажмите "Запустить сервер" для запуска backend</li>
+                <li>Нажмите "Проверить сервер" для проверки подключения</li>
+                <li>Нажмите "Открыть Lune" для запуска приложения</li>
+            </ol>
+            
+            <h3>Альтернативный запуск:</h3>
+            <p>Двойной клик по файлу <strong>запуск-сервера.bat</strong></p>
+        </div>
+    </div>
+
+    <script>
+        async function testServer() {
+            const status = document.getElementById('status');
+            status.innerHTML = 'Статус: Проверка сервера...';
+            
+            try {
+                const response = await fetch('http://localhost:3001');
+                if (response.ok) {
+                    status.innerHTML = '✅ Статус: Сервер работает!';
+                    status.style.background = 'rgba(0,255,0,0.3)';
+                } else {
+                    status.innerHTML = '⚠️ Статус: Сервер отвечает, но с ошибкой';
+                    status.style.background = 'rgba(255,255,0,0.3)';
+                }
+            } catch (error) {
+                status.innerHTML = '❌ Статус: Сервер не запущен';
+                status.style.background = 'rgba(255,0,0,0.3)';
+            }
+        }
+        
+        function openServer() {
+            window.open('http://localhost:3001', '_blank');
+        }
+        
+        // Автоматическая проверка при загрузке
+        window.addEventListener('load', () => {
+            setTimeout(testServer, 1000);
+        });
+    </script>
+</body>
+</html>
